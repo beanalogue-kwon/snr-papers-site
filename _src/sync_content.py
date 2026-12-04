@@ -185,10 +185,27 @@ def load_videos(xml_bytes: bytes) -> list[dict]:
 
 
 # ------------------------------------------------------------------- write --
-def write_if_changed(path: Path, payload: str) -> bool:
+def write_if_changed(path: Path, payload: str, ignore: tuple[str, ...] = ("updated",)) -> bool:
+    """Write only when the content really differs.
+
+    The ``updated`` stamps move on every run, so they are ignored when
+    comparing — otherwise the workflow would commit every single day."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    if path.exists() and path.read_text(encoding="utf-8") == payload:
-        return False
+    if path.exists():
+        try:
+            old = json.loads(path.read_text(encoding="utf-8"))
+            new = json.loads(payload)
+            for key in ignore:
+                old.pop(key, None)
+                new.pop(key, None)
+            for obj in (old.get("stats"), new.get("stats")):
+                if isinstance(obj, dict):
+                    for key in ignore:
+                        obj.pop(key, None)
+            if old == new:
+                return False
+        except (ValueError, AttributeError):
+            pass
     path.write_text(payload, encoding="utf-8")
     return True
 
@@ -228,7 +245,7 @@ def main() -> int:
             "publications": pubs,
             "studyTypes": types,
         }, ensure_ascii=False, separators=(",", ":"))
-        if write_if_changed(root / "papers.json", payload):
+        if write_if_changed(root / "papers.json", payload, ("updated", "updatedAt")):
             changed.append("papers.json")
 
     if args.site:
