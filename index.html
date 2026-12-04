@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>S&amp;R Lab — Publications</title>
+  <meta name="theme-color" content="#0f2340">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="S&amp;R Lab 논문">
+  <meta name="application-name" content="S&amp;R Lab 논문">
+  <meta name="description" content="S&amp;R Lab 게재 논문 목록 — 검색·필터·해설 영상.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="./shell.css">
+  <script src="./boot.js" defer></script>
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <style>
+    :root{
+      --navy:#0f2340;
+      --navy-soft:#1b355c;
+      --gold:#b08d57;
+      --gold-light:#e9dcc3;
+      --ink:#1f2933;
+      --muted:#6b7785;
+      --line:#e5e8ec;
+      --bg:#ffffff;
+      --bg-alt:#f7f8fa;
+      --radius:14px;
+      --shadow:0 1px 2px rgba(15,35,64,.06), 0 8px 24px rgba(15,35,64,.06);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    [hidden]{display:none !important}
+    body{
+      background:var(--bg);
+      color:var(--ink);
+      font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+      font-size:15px;
+      line-height:1.6;
+      -webkit-font-smoothing:antialiased;
+      overflow-x:hidden;
+    }
+    a{color:inherit}
+    .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+    /* ---------- header ---------- */
+    .hero{
+      background:
+        radial-gradient(1200px 400px at 80% -60%, rgba(176,141,87,.28), transparent 60%),
+        linear-gradient(160deg, var(--navy) 0%, var(--navy-soft) 100%);
+      color:#fff;
+      padding:34px 0 30px;
+    }
+    .eyebrow{
+      margin:0 0 8px;
+      font-size:12px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color:var(--gold-light);
+      font-weight:600;
+    }
+    .hero h1{
+      margin:0 0 6px;
+      font-size:32px;
+      line-height:1.2;
+      letter-spacing:-.01em;
+      font-weight:700;
+    }
+    .hero .sub{margin:0;color:rgba(255,255,255,.78);font-size:14px}
+    /* PWA: 크롬이 설치를 제안할 때만 히어로 아래에 조용히 뜨는 '앱 설치' 칩 */
+    .install-btn{
+      margin-top:14px;display:inline-flex;align-items:center;gap:6px;
+      padding:7px 13px;border-radius:999px;
+      border:1px solid rgba(233,220,195,.45);background:rgba(255,255,255,.09);
+      color:var(--gold-light);font-family:inherit;font-size:12.5px;font-weight:650;letter-spacing:.01em;
+      cursor:pointer;transition:background .16s,border-color .16s,transform .16s;
+    }
+    .install-btn:hover{background:rgba(255,255,255,.16);border-color:var(--gold)}
+    .install-btn:active{transform:scale(.97)}
+    .install-btn:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
+    .install-btn[hidden]{display:none}
+    body.embed .install-btn{display:none !important}
+    @media (max-width:520px){ .install-btn{margin-top:11px;padding:6px 12px;font-size:12px} }
+
+    /* ---------- stats ---------- */
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
+      margin:-22px 0 26px;
+      position:relative;
+      z-index:2;
+    }
+    .stat{
+      background:var(--bg);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px 16px 14px;
+    }
+    .stat .label{
+      font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;
+    }
+    .stat .value{
+      font-size:28px;font-weight:750;color:var(--navy);line-height:1.25;margin-top:4px;
+      font-variant-numeric:tabular-nums;
+    }
+    .stat .hint{font-size:12px;color:var(--muted);margin-top:2px}
+    .stat.gold .value{color:var(--gold)}
+
+    /* ---------- controls ---------- */
+    .controls{margin-bottom:18px}
+    .search-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .search{
+      flex:1 1 260px;display:flex;align-items:center;gap:8px;
+      border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg-alt);
+      transition:border-color .15s, box-shadow .15s;
+    }
+    .search:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(176,141,87,.14);background:#fff}
+    .search svg{flex:0 0 auto;opacity:.55}
+    .search input{
+      border:0;outline:0;background:transparent;width:100%;font:inherit;color:var(--ink);
+    }
+    select.sort{
+      border:1px solid var(--line);background:var(--bg);border-radius:10px;
+      padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer;
+    }
+    .mini-filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .mini-filters label{
+      display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600;
+    }
+    .mini-filters select{
+      border:1px solid var(--line);background:var(--bg);border-radius:9px;
+      padding:6px 9px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;
+    }
+
+    /* 보기 전환 (카드 / 리스트) */
+    .viewtoggle{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+    .viewtoggle button{
+      border:0;background:transparent;font:inherit;font-size:13px;font-weight:650;color:var(--muted);
+      padding:10px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+    }
+    .viewtoggle button + button{border-left:1px solid var(--line)}
+    .viewtoggle button[aria-pressed="true"]{background:var(--navy);color:#fff}
+    .viewtoggle button:hover{color:var(--navy)}
+    .viewtoggle button[aria-pressed="true"]:hover{color:#fff}
+
+    .chip-group{margin-top:14px}
+    .chip-group .legend{
+      font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+      font-weight:700;margin:0 0 7px;
+    }
+    .chips{display:flex;flex-wrap:wrap;gap:7px}
+    .chip{
+      border:1px solid var(--line);background:var(--bg);color:var(--ink);
+      border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;
+      transition:all .15s;white-space:nowrap;font-weight:500;
+    }
+    .chip:hover{border-color:var(--gold);color:var(--navy)}
+    .chip .n{color:var(--muted);font-size:11.5px;margin-left:4px}
+    .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+    .chip[aria-pressed="true"] .n{color:rgba(255,255,255,.7)}
+    .chip.tag[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#22190b}
+    .chip.type[aria-pressed="true"]{background:var(--navy-soft);border-color:var(--navy-soft);color:#fff}
+
+    /* 주제 · 연구 형식 접기/펼치기 */
+    .adv{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg-alt)}
+    .adv > summary{
+      list-style:none;cursor:pointer;padding:9px 14px;font-size:13px;font-weight:700;color:var(--navy);
+      display:flex;align-items:center;gap:8px;
+    }
+    .adv > summary::-webkit-details-marker{display:none}
+    .adv > summary::after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .15s}
+    .adv[open] > summary::after{transform:rotate(180deg)}
+    .adv > summary .on{
+      font-weight:600;color:var(--gold);background:#fff;border:1px solid var(--gold-light);
+      border-radius:999px;padding:1px 8px;font-size:11.5px;
+    }
+    .advbody{padding:2px 14px 14px;border-top:1px solid var(--line)}
+    .advbody .chip-group:first-child{margin-top:12px}
+
+    /* ---------- result bar ---------- */
+    .resultbar{
+      display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+      border-top:1px solid var(--line);padding-top:16px;margin:22px 0 14px;
+    }
+    .resultbar strong{font-size:15px}
+    .resultbar .reset{
+      margin-left:auto;background:none;border:0;padding:0;font:inherit;font-size:13px;
+      color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px;
+    }
+    .resultbar .reset:hover{color:var(--navy)}
+
+    /* ---------- cards ---------- */
+    .cards{display:grid;grid-template-columns:1fr;gap:14px}
+    @media (min-width:880px){ .cards{grid-template-columns:1fr 1fr} }
+
+    .card{
+      background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);
+      padding:18px 18px 14px;display:flex;flex-direction:column;gap:8px;
+      transition:box-shadow .18s, transform .18s, border-color .18s;
+    }
+    .card:hover{box-shadow:var(--shadow);border-color:#d8dce3;transform:translateY(-1px)}
+    .badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    .badge{
+      font-size:11.5px;font-weight:650;border-radius:6px;padding:3px 8px;line-height:1.4;
+      border:1px solid transparent;letter-spacing:.01em;
+    }
+    .badge.year{background:var(--navy);color:#fff}
+    .badge.idx-scie{background:#e8f0fb;color:#1a4f9c;border-color:#cfe0f7}
+    .badge.idx-ssci{background:#eef2fb;color:#334a8f;border-color:#d9e2f6}
+    .badge.idx-esci{background:#f1f4f8;color:#42566e;border-color:#e0e7ef}
+    .badge.idx-kci{background:#fbf2e6;color:#8a5a12;border-color:#f0e0c6}
+    .badge.idx-scopus{background:#eef7f1;color:#1d6b3f;border-color:#d3ebdc}
+    .badge.role{background:#f4f0e8;color:#6b5424;border-color:#e8dfcd}
+    .badge.role.lead{background:#fbeee9;color:#8d3b1c;border-color:#f2d9cf}
+
+    .title{
+      margin:0;font-size:16px;line-height:1.45;font-weight:680;color:var(--navy);
+      letter-spacing:-.005em;
+    }
+    .authors{margin:0;font-size:13px;color:var(--muted);line-height:1.55}
+    .authors strong{color:var(--navy);font-weight:800}
+    .meta{margin:0;font-size:12.5px;color:#5b6873;font-style:italic}
+    .meta .dot{font-style:normal;color:#c3c9d1;margin:0 6px}
+
+    .tagline{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+    .tagpill{
+      font-size:11.5px;color:#5b6873;background:var(--bg-alt);border:1px solid var(--line);
+      border-radius:999px;padding:2px 8px;cursor:pointer;font-family:inherit;
+    }
+    .tagpill:hover{border-color:var(--gold);color:var(--navy)}
+
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
+    .btn{
+      display:inline-flex;align-items:center;gap:6px;border-radius:9px;padding:8px 12px;
+      font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;border:1px solid var(--line);
+      background:#fff;color:var(--navy);transition:all .15s;font-family:inherit;
+    }
+    .btn:hover{border-color:var(--navy);background:#f9fafc}
+    .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+    .btn.primary:hover{background:var(--navy-soft);border-color:var(--navy-soft)}
+    .btn.ghost{color:var(--muted)}
+    .btn.ghost:hover{color:var(--navy)}
+    .btn.abs-toggle{border-color:var(--gold-light);color:#7a5c22;background:#fdfaf4}
+    .btn.abs-toggle:hover{border-color:var(--gold);background:#fbf4e7}
+    .btn[disabled]{opacity:.5;cursor:default}
+
+    .abs{
+      margin:2px 0 0;padding:11px 13px;border-radius:10px;background:var(--bg-alt);
+      border:1px solid var(--line);font-size:13px;line-height:1.65;color:#3d4853;
+      white-space:pre-line;
+    }
+    .abs .abslabel{
+      display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+      color:var(--muted);font-weight:700;margin-bottom:4px;white-space:normal;
+    }
+
+    .btn.vid{border-color:#f2d3d0;color:#b3352b;background:#fffafa}
+    .btn.vid:hover{border-color:#d9534f;background:#fff5f4}
+    .btn.shorts.on{border-color:var(--gold);color:#8a6a2f;background:#fdfaf4;font-weight:700}
+
+    /* ---------- list view ---------- */
+    .rows{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+    .row{border-top:1px solid var(--line)}
+    .row:first-child{border-top:0}
+    .rowhead{
+      display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;
+      padding:10px 14px;cursor:pointer;transition:background .12s;
+    }
+    .rowhead:hover{background:var(--bg-alt)}
+    .ryear{
+      font-size:12.5px;font-weight:750;color:var(--navy);font-variant-numeric:tabular-nums;
+    }
+    .rmain{min-width:0}
+    .rtitle{
+      display:block;font-size:14px;font-weight:650;color:var(--navy);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+    .rmeta{
+      display:block;font-size:12px;color:var(--muted);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+    .rmeta .sep{color:#c3c9d1;margin:0 5px}
+    .rmeta .doi{color:#1a4f9c;text-decoration:none}
+    .rmeta .doi:hover{text-decoration:underline}
+    .rtail{display:flex;align-items:center;gap:6px}
+    .rtail .badge{font-size:11px;padding:2px 7px}
+    .rtail .hasabs{font-size:10.5px;color:#8a6a2f;background:#fdfaf4;border:1px solid var(--gold-light);border-radius:999px;padding:1px 6px}
+    .chev{color:var(--muted);font-size:12px;transition:transform .18s;display:inline-block}
+    .rowhead[aria-expanded="true"] .chev{transform:rotate(180deg)}
+    .rowbody{padding:0 14px 14px 82px;background:var(--bg)}
+    .rowbody .authors{margin:0 0 6px}
+    .rowbody .meta{margin:0 0 8px}
+    .rowbody .actions{padding-top:6px;margin-top:4px}
+    @media (max-width:640px){
+      .rowhead{grid-template-columns:46px 1fr auto;padding:9px 11px;gap:8px}
+      .rowbody{padding:0 11px 12px 11px}
+      .rtitle{white-space:normal;display:block;font-size:13.5px;line-height:1.4;max-height:2.8em;overflow:hidden}
+      .rmeta{white-space:normal}
+    }
+
+    .more{display:flex;justify-content:center;margin:26px 0 10px}
+    .more button{
+      border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 22px;
+      font:inherit;font-weight:600;color:var(--navy);cursor:pointer;
+    }
+    .more button:hover{border-color:var(--navy)}
+
+    .empty{
+      border:1px dashed var(--line);border-radius:var(--radius);padding:46px 20px;text-align:center;
+      color:var(--muted);background:var(--bg-alt);
+    }
+    .empty strong{display:block;color:var(--navy);font-size:15px;margin-bottom:6px}
+
+    .skeleton{height:132px;border-radius:var(--radius);background:linear-gradient(90deg,#f2f4f7 25%,#f8f9fb 37%,#f2f4f7 63%);background-size:400% 100%;animation:sh 1.3s ease infinite}
+    @keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
+
+    footer{
+      margin-top:34px;border-top:1px solid var(--line);padding:18px 0 30px;
+      font-size:12.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;
+      align-items:center;
+    }
+    footer button.adminlink{
+      background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:var(--muted);
+      cursor:pointer;text-decoration:underline;text-underline-offset:3px;
+    }
+    footer button.adminlink:hover{color:var(--navy)}
+    #adminOff{display:none}
+    body.admin #adminOff{display:inline}
+    body.embed #adminOff{display:none !important}
+    .vidchip[aria-pressed="true"]{background:#b3352b;border-color:#b3352b;color:#fff}
+    .vidchip[aria-pressed="true"] .n{color:rgba(255,255,255,.75)}
+
+    .toast{
+      position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(14px);
+      background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;
+      opacity:0;pointer-events:none;transition:all .22s;z-index:80;box-shadow:0 10px 30px rgba(15,35,64,.25);
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    /* ---------- 관리자 모달 ---------- */
+    .modal{
+      position:fixed;inset:0;background:rgba(15,35,64,.45);z-index:70;
+      display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto;
+    }
+    .modalbox{
+      background:#fff;border-radius:16px;width:100%;max-width:560px;box-shadow:0 24px 60px rgba(15,35,64,.28);
+      padding:20px 20px 18px;
+    }
+    .modalhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+    .modalhead h2{margin:0;font-size:18px;color:var(--navy)}
+    .modalhead .close{
+      margin-left:auto;background:none;border:0;font-size:18px;color:var(--muted);cursor:pointer;padding:4px 8px;
+    }
+    .adminform{display:flex;flex-direction:column;gap:10px}
+    .adminform label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+    .adminform input,.adminform select,.adminform textarea{
+      border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:inherit;font-size:14px;
+      color:var(--ink);background:#fff;width:100%;
+    }
+    .adminform input:focus,.adminform select:focus,.adminform textarea:focus{
+      outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(176,141,87,.14);
+    }
+    .adminform .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .adminform .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .adminmsg{font-size:12.5px;min-height:18px;color:var(--muted)}
+    .adminmsg.err{color:#b3352b;font-weight:600}
+    .adminmsg.ok{color:#1d6b3f;font-weight:600}
+    .modalfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap}
+    .modalfoot .btn{padding:9px 18px}
+    .modalfoot .left{margin-right:auto}
+
+    /* ---------- 영상(쇼츠) 모달 ---------- */
+    .vmodal{position:fixed;inset:0;background:rgba(15,35,64,.72);z-index:75;display:flex;align-items:center;justify-content:center;padding:18px}
+    .vbox{background:#0f1720;border-radius:16px;padding:14px 14px 12px;width:100%;max-width:420px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+    .vhead{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#fff}
+    .vhead .vtitle{font-size:13px;font-weight:700;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+    .vhead .close{margin-left:auto;background:none;border:0;color:#cfd8e3;font-size:18px;cursor:pointer;padding:2px 6px}
+    .vtabs{display:flex;gap:6px;margin-bottom:10px}
+    .vtabs button{
+      flex:1;border:1px solid #2a3a4d;background:#16212e;color:#cfd8e3;border-radius:9px;
+      padding:7px 8px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+    }
+    .vtabs button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#22190b}
+    .vplayer{width:100%;aspect-ratio:9/16;max-height:min(72vh,620px);margin:0 auto;background:#000;border-radius:12px;overflow:hidden}
+    .vplayer iframe{width:100%;height:100%;border:0;display:block}
+    .vfoot{display:flex;justify-content:center;margin-top:10px}
+    .vfoot a{color:#e9dcc3;font-size:12.5px;font-weight:600;text-decoration:none}
+    .vfoot a:hover{text-decoration:underline}
+
+    /* ---------- 관리자 모드 전용 버튼 (공개·임베드에는 절대 노출 금지) ---------- */
+    .adminw{display:none}
+    body.admin .adminw{display:inline-flex}
+    body.embed .adminw{display:none !important}
+
+    @media (max-width:720px){
+      .hero{padding:26px 0 24px}
+      .hero h1{font-size:25px}
+      .stats{grid-template-columns:repeat(2,1fr);margin-top:-16px}
+      .stat .value{font-size:23px}
+      .wrap{padding:0 16px}
+      .viewtoggle button{padding:9px 11px;font-size:12.5px}
+    }
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+    /* ---------- 미니 도슨트 (작은 픽셀 안내 캐릭터 + 닫기 가능한 말풍선) ---------- */
+    .docent{
+      position:fixed;right:20px;bottom:18px;z-index:46;
+      display:flex;flex-direction:column;align-items:flex-end;gap:6px;
+      max-width:min(330px,calc(100vw - 32px));pointer-events:none;
+    }
+    .docent-bubble,.docent-face{pointer-events:auto}
+    .docent-bubble{
+      position:relative;background:var(--bg);border:1px solid var(--line);border-radius:14px;
+      box-shadow:0 2px 6px rgba(15,35,64,.08),0 14px 34px rgba(15,35,64,.14);
+      padding:11px 30px 11px 13px;font-size:13px;line-height:1.5;color:var(--ink);cursor:pointer;
+      animation:docentIn .34s ease-out both;
+      transition:border-color .15s, box-shadow .15s;
+    }
+    .docent-bubble:hover{border-color:var(--gold);box-shadow:0 2px 6px rgba(15,35,64,.1),0 16px 38px rgba(15,35,64,.18)}
+    .docent-bubble:focus-within{border-color:var(--gold)}
+    .docent-bubble::after{
+      content:"";position:absolute;right:15px;bottom:-6px;width:10px;height:10px;background:var(--bg);
+      border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg);
+    }
+    .docent-bubble strong{color:var(--navy);font-weight:750}
+    .docent-text{margin:0}
+    .docent-cta{
+      margin-top:6px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;
+      color:var(--gold);cursor:pointer;display:block;text-align:left;line-height:1.4;
+    }
+    .docent-cta:hover{text-decoration:underline}
+    .docent-cta:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+    .docent-x{
+      position:absolute;top:3px;right:3px;width:22px;height:22px;border:0;border-radius:50%;
+      background:none;color:var(--muted);font-size:12px;line-height:1;cursor:pointer;padding:0;
+    }
+    .docent-x:hover{background:var(--bg-alt);color:var(--ink)}
+    .docent-face{
+      width:60px;height:60px;border-radius:50%;border:1px solid rgba(176,141,87,.5);background:#F4F3EE;
+      box-shadow:0 2px 6px rgba(15,35,64,.08),0 10px 24px rgba(15,35,64,.14);
+      display:grid;place-items:center;padding:0;cursor:pointer;overflow:hidden;
+      transition:transform .18s ease, border-color .15s, box-shadow .15s;
+    }
+    .docent-face img{height:54px;width:auto;display:block;margin-top:4px}
+    .docent-face:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 2px 6px rgba(15,35,64,.12),0 12px 28px rgba(15,35,64,.2)}
+    .docent-face:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+    .docent.on .docent-bubble{border-color:var(--gold);background:#fdfaf3}
+    .docent.on .docent-bubble::after{background:#fdfaf3;border-color:var(--gold)}
+    @keyframes docentIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    body.embed .docent{display:none !important}
+    @media (max-width:720px){
+      /* 모바일: 떠 있는 창 대신 결과줄 아래 제자리에 놓아 본문을 가리지 않는다 */
+      .docent{
+        position:static;max-width:none;margin:12px 0 2px;flex-direction:row-reverse;
+        align-items:center;justify-content:flex-end;gap:10px;pointer-events:auto;
+      }
+      .docent-bubble{flex:1 1 auto;animation:none;padding:9px 28px 9px 12px;font-size:12.5px}
+      .docent-bubble::after{display:none}
+      .docent-face{width:50px;height:50px;flex:0 0 auto}
+      .docent-face img{height:45px;margin-top:4px}
+      .docent-cta{font-size:12px;margin-top:4px}
+    }
+
+    /* ---------- 사이트(GSites) 임베드 모드: 작은 iframe에서도 목록이 보이도록 압축 ---------- */
+    body.embed .hero{display:none}
+    body.embed .wrap{padding:0 12px}
+    body.embed .stats{grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 6px}
+    body.embed .stat{padding:9px 10px;border-radius:10px}
+    body.embed .stat .value{font-size:18px;margin-top:2px}
+    body.embed .stat .label{font-size:10px}
+    body.embed .stat .hint{display:none}
+    body.embed .controls{padding:4px 0 6px}
+    body.embed .mini-filters{margin-top:8px}
+    body.embed .legend{margin:4px 0 4px}
+    body.embed .card{padding:12px 14px}
+    body.embed .card .title{font-size:14px}
+    body.embed .resultbar{margin:12px 0 10px;padding-top:10px}
+    body.embed footer{display:none}
+    body.embed #adminModal{display:none !important}
+  </style>
+</head>
+<body>
+<div id="boot" aria-hidden="true">
+  <div class="boot-inner">
+    <svg viewBox="0 0 200 200" role="img" aria-label="S&amp;R Lab">
+      <circle class="ring" cx="100" cy="100" r="78"/>
+      <path class="wave" d="M22 142 C52 122 76 152 102 134 C118 123 130 122 140 129"/>
+      <path class="wave" d="M140 129 c15 -2 24 11 17 22 c-6 9 -20 7 -22 -4 c-1 -8 6 -13 12 -12"/>
+      <path class="leaf" d="M100 124 C100 100 88 80 64 72 C56 92 66 112 88 120 C92 122 96 123 100 124 Z"/>
+      <path class="leaf" d="M101 106 C104 82 118 68 140 62 C146 84 134 102 113 109 C108 111 104 108 101 106 Z"/>
+    </svg>
+    <div class="word">S&amp;R Lab</div>
+    <div class="tag">우리 연구실의 논문</div>
+  </div>
+</div>
+
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Stress &amp; Resilience Lab · Dong-eui University</p>
+    <h1>Publications</h1>
+    <p class="sub">한의학과 현대 신경정신의학, 그리고 기술이 만나는 곳</p>
+    <button type="button" class="install-btn" id="installBtn" hidden>⤓ 앱 설치</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="stats" id="stats" aria-label="연구 실적 요약">
+    <div class="stat"><div class="label">총 논문</div><div class="value" id="stTotal">–</div><div class="hint">게재 논문 전체</div></div>
+    <div class="stat"><div class="label">SCIE · SSCI</div><div class="value" id="stScie">–</div><div class="hint" id="hintScie">국제 학술지</div></div>
+    <div class="stat"><div class="label">KCI</div><div class="value" id="stKci">–</div><div class="hint">국내 등재지</div></div>
+    <div class="stat gold"><div class="label">올해</div><div class="value" id="stYear">–</div><div class="hint" id="hintYear">2026년</div></div>
+  </section>
+
+  <section class="controls" aria-label="논문 검색 및 필터">
+    <div class="search-row">
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <input id="q" type="search" placeholder="제목 · 저자 · 저널 · 초록 검색 (예: hwa-byung, frailty)" autocomplete="off" aria-label="검색어">
+      </label>
+      <select id="sort" class="sort" aria-label="정렬 기준">
+        <option value="year-desc">최신순</option>
+        <option value="year-asc">오래된순</option>
+        <option value="journal">저널명순</option>
+        <option value="title">제목순</option>
+      </select>
+      <div class="viewtoggle" role="group" aria-label="보기 방식">
+        <button type="button" id="vCard" aria-pressed="true" data-view="card">▦ 카드</button>
+        <button type="button" id="vList" aria-pressed="false" data-view="list">☰ 리스트</button>
+      </div>
+    </div>
+
+    <div class="mini-filters">
+      <label>색인
+        <select id="fIndex" aria-label="색인 구분 필터">
+          <option value="all">전체</option>
+        </select>
+      </label>
+      <label>역할
+        <select id="fRole" aria-label="저자 역할 필터">
+          <option value="all">전체</option>
+          <option value="first">제1저자</option>
+          <option value="corr">교신저자</option>
+          <option value="co">공저자</option>
+        </select>
+      </label>
+      <button type="button" class="chip vidchip" id="fVideo" aria-pressed="false" title="유튜브 해설 영상이 있는 논문만 보기">🎬 영상 있음<span class="n" id="vidCount"></span></button>
+    </div>
+
+    <div class="chip-group">
+      <p class="legend">연도</p>
+      <div class="chips" id="yearChips"></div>
+    </div>
+
+    <details class="adv" id="adv" open>
+      <summary>주제 · 연구 형식 필터 <span class="on" id="advOn" hidden></span></summary>
+      <div class="advbody">
+        <div class="chip-group">
+          <p class="legend">연구 형식</p>
+          <div class="chips" id="typeChips"></div>
+        </div>
+        <div class="chip-group">
+          <p class="legend">주제</p>
+          <div class="chips" id="tagChips"></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <div class="resultbar">
+    <strong id="count">불러오는 중…</strong>
+    <button class="reset" id="reset" type="button">필터 초기화</button>
+  </div>
+
+  <!-- 미니 도슨트: 영상 쇼츠 안내 (닫기는 이번 세션 동안 기억) -->
+  <div class="docent" id="docent" hidden>
+    <div class="docent-bubble" id="docentBubble">
+      <button type="button" class="docent-x" id="docentClose" aria-label="도슨트 닫기" title="닫기">✕</button>
+      <p class="docent-text" id="docentText"></p>
+      <button type="button" class="docent-cta" id="docentCta"></button>
+    </div>
+    <button type="button" class="docent-face" id="docentFace" aria-label="미니 도슨트: 영상 있는 논문만 보기">
+      <img id="docentImg" alt="">
+    </button>
+  </div>
+
+  <main class="cards" id="list" aria-live="polite">
+    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+  </main>
+
+  <div class="more" id="moreWrap" hidden><button id="more" type="button">더 보기</button></div>
+
+  <footer>
+    <span><a href="https://beanalogue.com" style="color:inherit;text-decoration:none;border-bottom:1px solid currentColor">S&amp;R Lab</a> · Dong-eui University College of Korean Medicine</span>
+    <span id="updated"></span>
+    <button type="button" class="adminlink" id="adminOpen" title="관리자: 논문 직접 추가">⚙ 관리자</button>
+    <button type="button" class="adminlink" id="adminOff" title="관리자 모드 끄기">관리자 모드 끄기</button>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 관리자 논문 추가 (Apps Script JSON API) -->
+<div class="modal" id="adminModal" hidden>
+  <div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modalhead">
+      <h2 id="adminTitle">논문 추가</h2>
+      <button type="button" class="close" id="adminClose" aria-label="닫기">✕</button>
+    </div>
+    <form class="adminform" id="adminForm" autocomplete="off">
+      <label>관리자 키
+        <input id="aKey" type="password" required autocomplete="current-password">
+      </label>
+      <div class="row2">
+        <label>연도
+          <input id="aYear" type="number" min="1990" max="2100" step="1">
+        </label>
+        <label>색인 구분
+          <select id="aIndex">
+            <option value="KCI">KCI</option>
+            <option value="SCIE">SCIE</option>
+            <option value="SSCI">SSCI</option>
+            <option value="ESCI">ESCI</option>
+            <option value="Scopus">Scopus</option>
+            <option value="기타">기타</option>
+          </select>
+        </label>
+      </div>
+      <label>제목 (필수)
+        <input id="aTitle" type="text" required>
+      </label>
+      <label>저자
+        <input id="aAuthors" type="text" placeholder="Kwon CY, Lee J, Han Y">
+      </label>
+      <label>저널명
+        <input id="aJournal" type="text">
+      </label>
+      <div class="row3">
+        <label>권
+          <input id="aVolume" type="text">
+        </label>
+        <label>호
+          <input id="aIssue" type="text">
+        </label>
+        <label>쪽
+          <input id="aPages" type="text">
+        </label>
+      </div>
+      <label>DOI
+        <input id="aDoi" type="text" placeholder="10.xxxx/xxxxx">
+      </label>
+      <div class="row2">
+        <label>저자 역할
+          <select id="aRole">
+            <option value="제1저자">제1저자</option>
+            <option value="교신저자">교신저자</option>
+            <option value="제1저자·교신저자">제1저자·교신저자</option>
+            <option value="공저자">공저자</option>
+          </select>
+        </label>
+        <label>연구 형식
+          <select id="aType">
+            <option value="">(미지정)</option>
+            <option value="체계적 문헌고찰·메타분석">체계적 문헌고찰·메타분석</option>
+            <option value="임상시험·관찰연구">임상시험·관찰연구</option>
+            <option value="종설·정책·기타">종설·정책·기타</option>
+            <option value="프로토콜">프로토콜</option>
+            <option value="증례보고">증례보고</option>
+            <option value="기초·동물실험">기초·동물실험</option>
+          </select>
+        </label>
+      </div>
+      <label>연구 분야 태그
+        <input id="aTags" type="text" placeholder="화병·정신건강, 한의약 임상">
+      </label>
+      <label>초록 (선택)
+        <textarea id="aAbstract" rows="3"></textarea>
+      </label>
+      <div class="adminmsg" id="adminMsg"></div>
+      <div class="modalfoot">
+        <button type="button" class="btn ghost left" id="adminVerify">키만 확인 · 관리자 모드 켜기</button>
+        <button type="button" class="btn ghost" id="adminCancel">취소</button>
+        <button type="submit" class="btn primary" id="adminSubmit">추가</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 유튜브 1분 해설 (쇼츠) 모달 -->
+<div class="vmodal" id="videoModal" hidden>
+  <div class="vbox" role="dialog" aria-modal="true" aria-labelledby="vTitle">
+    <div class="vhead">
+      <span class="vtitle" id="vTitle"></span>
+      <button type="button" class="close" id="videoClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="vtabs" id="vTabs"></div>
+    <div class="vplayer">
+      <iframe id="vFrame" title="논문 소개 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <div class="vfoot"><a id="vOpen" href="#" target="_blank" rel="noopener noreferrer">YouTube에서 열기 ↗</a></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PAGE_CARD = 24;           // 카드 한 페이지
+  var PAGE_LIST = 60;           // 리스트 한 페이지
+  var isSmallFrame = (window.innerWidth <= 900 && window.innerHeight <= 640);
+  var EMBED = isSmallFrame || /[?&]embed=1/.test(window.location.search);
+  if (EMBED) { document.body.classList.add('embed'); }
+
+  var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzCEXlQZ6hlJD2M0fFkerd95taP5P28uywlU30Og3uY5Cm1L-IMNjUQLyN57FgESbXK/exec';
+
+  /* 미니 도슨트 캐릭터: 112px 픽셀 PNG를 인라인 data URI로 넣어 배포 파일을 늘리지 않는다 */
+  var DOCENT_IMG = 'data:image/png;base64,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';
+
+  var data = null;              // 서버에서 받은 전체 데이터
+  var byId = {};                // id → 논문 (초록 지연 렌더용)
+  var state = {
+    q: '', year: 'all', tag: 'all', type: 'all', index: 'all', role: 'all',
+    sort: 'year-desc', shown: 0, view: 'card', video: false
+  };
+  state.shown = PAGE_CARD;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  };
+
+  /* 보기 방식 기억 (localStorage 사용 불가 환경은 무시) */
+  try {
+    var savedView = window.localStorage.getItem('snrlab.view');
+    if (savedView === 'list' || savedView === 'card') state.view = savedView;
+  } catch (e) { /* ignore */ }
+  state.shown = (state.view === 'list' ? PAGE_LIST : PAGE_CARD);
+
+  /* ---------- 관리자 모드 (키를 통과한 세션에서만 쇼츠 요청 버튼 표시) ---------- */
+  var ADMIN_STORE = 'snrlab.adminKey';
+  var adminKey = '';
+  var shortsOverride = {};
+  try { adminKey = window.sessionStorage.getItem(ADMIN_STORE) || ''; } catch (e) { adminKey = ''; }
+  if (EMBED) adminKey = '';   // 임베드 화면은 항상 일반 방문자로 취급
+  function isAdmin() { return !!adminKey && !EMBED; }
+
+  function setAdmin(key) {
+    adminKey = key || '';
+    try {
+      if (adminKey) window.sessionStorage.setItem(ADMIN_STORE, adminKey);
+      else window.sessionStorage.removeItem(ADMIN_STORE);
+    } catch (e) { /* ignore */ }
+    document.body.classList.toggle('admin', isAdmin());
+    paint();
+  }
+  document.body.classList.toggle('admin', isAdmin());
+
+  /* ---------- 데이터 로드 (정적 JSON + 구글 시트 CSV 실시간) ---------- */
+  var STATIC_URL = './papers.json';
+  var SHEET_ID = '188NBAZY8oi-YnIA4gEXbbqdL1GH4oD7i4T6HU3rSa_w';
+  // 공개 읽기(링크가 있는 모든 사용자) 시트의 CSV 내보내기.
+  // gviz CSV는 페이지 범위('212-223')·e-로케이터('e114046') 같은 텍스트 값을 비워 버려서 export를 씁니다.
+  var SHEET_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/export?format=csv&gid=0';
+
+  function boot() {
+    fetch(STATIC_URL, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (payload) {
+        if (!isPayload(payload)) throw new Error('데이터 형식이 올바르지 않습니다.');
+        onData(payload);
+        refreshFromSheet();
+      })
+      .catch(function (err) {
+        renderError('논문 데이터를 불러오지 못했습니다. ' + (err && err.message ? err.message : err));
+      });
+  }
+
+  function isPayload(p) { return !!(p && p.publications && p.publications.length !== undefined); }
+
+  function onData(payload) {
+    if (!isPayload(payload)) { renderError('데이터 형식이 올바르지 않습니다.'); return; }
+    if (payload.updatedAt) $('updated').textContent = '데이터 기준 ' + payload.updatedAt;
+    if (data && signature(payload) === signature(data)) return;   // 내용 변화 없음 → 다시 그리지 않음
+    data = payload;
+    byId = {};
+    (data.publications || []).forEach(function (p) { byId[p.id] = p; });
+    Object.keys(shortsOverride).forEach(function (id) {
+      if (byId[id] && String(byId[id].shortsStatus || '').trim() !== shortsOverride[id]) byId[id].shortsStatus = shortsOverride[id];
+    });
+    paintStats();
+    paintFilters();
+    syncFilters();
+    paint();
+  }
+
+  // 순서와 무관하게 논문 내용이 같은지 비교하기 위한 서명
+  function signature(p) {
+    var pool = [];
+    (p.publications || []).forEach(function (x) {
+      pool.push([x.id, x.year, x.title, x.doi, x.indexType, x.role, x.journal, x.tags,
+                 x.authors, x.volume, x.issue, x.pages, x.studyType,
+                 x.youtubeKo, x.youtubeEn, x.shortsStatus,
+                 (x.abstract || '').length].join('|'));
+    });
+    pool.sort();
+    var s = 0, t = pool.join('\n');
+    for (var i = 0; i < t.length; i++) s = (s * 31 + t.charCodeAt(i)) % 2147483647;
+    return pool.length + ':' + s;
+  }
+
+  function renderError(msg) {
+    $('count').textContent = '데이터 없음';
+    $('list').className = 'cards';
+    $('list').innerHTML = '<div class="empty"><strong>논문 목록을 표시하지 못했습니다</strong>' + esc(msg) + '</div>';
+  }
+
+  /* ---------- 구글 시트(CSV) 실시간 갱신 ---------- */
+  function refreshFromSheet() {
+    fetch(SHEET_URL, { credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (text) { onData(payloadFromCSV(text)); })
+      .catch(function () { /* 시트를 읽지 못하면 정적 papers.json 그대로 유지 */ });
+  }
+
+  function parseCSV(text) {
+    var rows = [], row = [], field = '', inQ = false, i = 0, ch;
+    if (text && text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    for (; i < text.length; i++) {
+      ch = text[i];
+      if (inQ) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; } else { inQ = false; }
+        } else { field += ch; }
+        continue;
+      }
+      if (ch === '"') { inQ = true; }
+      else if (ch === ',') { row.push(field); field = ''; }
+      else if (ch === '\r') { /* skip */ }
+      else if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else { field += ch; }
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  function payloadFromCSV(text) {
+    var rows = parseCSV(text);
+    if (rows.length < 2) throw new Error('시트 데이터가 비어 있습니다');
+    var head = rows[0].map(function (h) { return String(h).trim(); });
+    var idx = {};
+    head.forEach(function (h, i) { if (h) idx[h] = i; });
+
+    function cell(row, key) {
+      var i = idx[key];
+      if (i === undefined) return '';
+      var v = row[i];
+      return (v === null || v === undefined) ? '' : String(v).trim();
+    }
+
+    var pubs = [];
+    for (var r = 1; r < rows.length; r++) {
+      var row = rows[r];
+      var title = cell(row, 'title');
+      if (!title) continue;
+      var y = parseInt(cell(row, 'year'), 10);
+      var doi = cell(row, 'doi');
+      pubs.push({
+        id: cell(row, 'id'),
+        year: isNaN(y) ? null : y,
+        title: title,
+        authors: cell(row, 'authors'),
+        journal: cell(row, 'journal'),
+        citation: cell(row, 'citation'),
+        doi: doi,
+        url: cell(row, 'url') || (doi ? 'https://doi.org/' + doi : ''),
+        indexType: cell(row, 'index_type'),
+        tags: cell(row, 'tags'),
+        role: cell(row, 'role'),
+        volume: cell(row, 'volume'),
+        issue: cell(row, 'issue'),
+        pages: cell(row, 'pages'),
+        abstract: cell(row, 'abstract'),
+        studyType: cell(row, 'study_type') || cell(row, 'studyType'),
+        youtubeKo: cell(row, 'youtube_ko') || cell(row, 'youtubeKo'),
+        youtubeEn: cell(row, 'youtube_en') || cell(row, 'youtubeEn'),
+        shortsStatus: cell(row, 'shorts_status') || cell(row, 'shortsStatus'),
+        note: cell(row, 'note')
+      });
+    }
+    return buildPayload(pubs);
+  }
+
+  /* ---------- 집계 ---------- */
+  var INDEX_ORDER = ['SCIE', 'SSCI', 'ESCI', 'KCI', 'Scopus', '기타'];
+
+  function idxKey(t) {
+    var s = String(t || '').toUpperCase();
+    if (!s) return '';
+    if (s.indexOf('SCIE') === 0 || s === 'SCI(E)') return 'SCIE';
+    if (s.indexOf('SSCI') === 0) return 'SSCI';
+    if (s.indexOf('ESCI') === 0) return 'ESCI';
+    if (s.indexOf('KCI') === 0) return 'KCI';
+    if (s.indexOf('SCOPUS') === 0) return 'Scopus';
+    return '기타';   // 확인필요·미상·기타 등 → 배지 미표시
+  }
+
+  /* 유튜브 URL에서 VIDEO_ID 추출 (shorts / youtu.be / watch?v= / embed) */
+  function ytId(u) {
+    if (!u) return '';
+    var m = String(u).match(/(?:youtube\.com\/shorts\/|youtu\.be\/|youtube\.com\/watch\?(?:[^#]*&)?v=|youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : '';
+  }
+  function hasVideo(p) { return !!(p && (ytId(p.youtubeKo) || ytId(p.youtubeEn))); }
+
+  function buildPayload(pubs) {
+    pubs.sort(function (a, b) {
+      return (b.year || 0) - (a.year || 0) || String(a.title).localeCompare(String(b.title));
+    });
+
+    var thisYear = new Date().getFullYear();
+    var summary = { total: pubs.length, scie: 0, ssci: 0, esci: 0, kci: 0, etc: 0, thisYear: 0, firstAuthor: 0, corresponding: 0, scieSSCI: 0, withAbstract: 0, withVideo: 0 };
+    var tagCount = {}, years = {}, typeCount = {}, indexCount = {};
+
+    pubs.forEach(function (p) {
+      var k = idxKey(p.indexType);
+      if (k === 'SCIE') summary.scie++;
+      else if (k === 'SSCI') summary.ssci++;
+      else if (k === 'ESCI') summary.esci++;
+      else if (k === 'KCI') summary.kci++;
+      else summary.etc++;
+      if (k) indexCount[k] = (indexCount[k] || 0) + 1;
+
+      if (p.year === thisYear) summary.thisYear++;
+      if (String(p.role || '').indexOf('제1저자') >= 0) summary.firstAuthor++;
+      if (String(p.role || '').indexOf('교신') >= 0) summary.corresponding++;
+      if (p.year) years[p.year] = (years[p.year] || 0) + 1;
+      if (p.abstract) summary.withAbstract++;
+      if (ytId(p.youtubeKo) || ytId(p.youtubeEn)) summary.withVideo++;
+      if (p.studyType) typeCount[p.studyType] = (typeCount[p.studyType] || 0) + 1;
+
+      String(p.tags || '').split(',').forEach(function (t) {
+        t = t.trim();
+        if (t) tagCount[t] = (tagCount[t] || 0) + 1;
+      });
+    });
+    summary.scieSSCI = summary.scie + summary.ssci;
+
+    return {
+      ok: true,
+      updatedAt: kstNow(),
+      summary: summary,
+      years: Object.keys(years).map(Number).sort(function (a, b) { return b - a; })
+        .map(function (y) { return { year: y, count: years[y] }; }),
+      tags: Object.keys(tagCount).sort(function (a, b) { return tagCount[b] - tagCount[a]; })
+        .map(function (t) { return { tag: t, count: tagCount[t] }; }),
+      studyTypes: Object.keys(typeCount).sort(function (a, b) { return typeCount[b] - typeCount[a]; })
+        .map(function (t) { return { type: t, count: typeCount[t] }; }),
+      indexTypes: INDEX_ORDER.filter(function (k) { return indexCount[k]; })
+        .map(function (k) { return { type: k, count: indexCount[k] }; }),
+      publications: pubs
+    };
+  }
+
+  function kstNow() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    function p(x) { return (x < 10 ? '0' : '') + x; }
+    return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' +
+           p(d.getUTCHours()) + ':' + p(d.getUTCMinutes());
+  }
+
+  /* ---------- 상단 집계 ---------- */
+  var statsDrawn = false;
+  function paintStats() {
+    var s = data.summary || {};
+    var put = statsDrawn ? function (el, v) { el.textContent = String(v || 0); } : countUp;
+    put($('stTotal'), s.total || 0);
+    put($('stScie'), s.scieSSCI || 0);
+    put($('stKci'), s.kci || 0);
+    put($('stYear'), s.thisYear || 0);
+    statsDrawn = true;
+    $('hintScie').textContent = 'SCIE ' + (s.scie || 0) + ' · SSCI ' + (s.ssci || 0) + ' · ESCI ' + (s.esci || 0);
+    $('hintYear').textContent = new Date().getFullYear() + '년';
+  }
+
+  function countUp(el, target) {
+    if (!target) { el.textContent = '0'; return; }
+    var start = null, dur = 550;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min(1, (ts - start) / dur);
+      el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- 필터 칩 ---------- */
+  function paintFilters() {
+    var yWrap = $('yearChips');
+    yWrap.innerHTML = '';
+    yWrap.appendChild(chip('전체', 'all', 'year', true));
+    (data.years || []).forEach(function (y) {
+      yWrap.appendChild(chip(y.year + '년', String(y.year), 'year', false, y.count));
+    });
+
+    var tyWrap = $('typeChips');
+    tyWrap.innerHTML = '';
+    tyWrap.appendChild(chip('전체', 'all', 'type', true));
+    (data.studyTypes || []).forEach(function (t) {
+      tyWrap.appendChild(chip(t.type, t.type, 'type', false, t.count));
+    });
+
+    var tWrap = $('tagChips');
+    tWrap.innerHTML = '';
+    tWrap.appendChild(chip('전체', 'all', 'tag', true));
+    (data.tags || []).forEach(function (t) {
+      tWrap.appendChild(chip(t.tag, t.tag, 'tag', false, t.count));
+    });
+
+    // 색인 드롭다운 (확인필요·미상은 '기타'로 묶임)
+    var sel = $('fIndex');
+    var counts = {};
+    (data.indexTypes || []).forEach(function (x) { counts[x.type] = x.count; });
+    if (!Object.keys(counts).length) {
+      (data.publications || []).forEach(function (p) {
+        var k = idxKey(p.indexType);
+        if (k) counts[k] = (counts[k] || 0) + 1;
+      });
+    }
+    var current = sel.value || 'all';
+    sel.innerHTML = '<option value="all">전체</option>';
+    INDEX_ORDER.forEach(function (k) {
+      if (!counts[k]) return;
+      var o = document.createElement('option');
+      o.value = k;
+      o.textContent = k + ' (' + counts[k] + ')';
+      sel.appendChild(o);
+    });
+    sel.value = (current === 'all' || counts[current]) ? current : 'all';
+
+    var vn = $('vidCount');
+    if (vn) vn.textContent = String((data.summary && data.summary.withVideo) || 0);
+  }
+
+  function chip(label, value, kind, active, count) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (kind === 'tag' ? ' tag' : '') + (kind === 'type' ? ' type' : '');
+    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    b.dataset.kind = kind;
+    b.dataset.value = value;
+    b.innerHTML = esc(label) + (count != null ? '<span class="n">' + count + '</span>' : '');
+    b.addEventListener('click', function () {
+      state[kind] = value;
+      state.shown = pageSize();
+      syncFilters();
+      paint();
+    });
+    return b;
+  }
+
+  function syncFilters() {
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (b) {
+      var on = b.dataset.value === state[b.dataset.kind];
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('fIndex').value = state.index;
+    $('fRole').value = state.role;
+    $('fVideo').setAttribute('aria-pressed', state.video ? 'true' : 'false');
+    $('vCard').setAttribute('aria-pressed', state.view === 'card' ? 'true' : 'false');
+    $('vList').setAttribute('aria-pressed', state.view === 'list' ? 'true' : 'false');
+
+    var on = [];
+    if (state.tag !== 'all') on.push(state.tag);
+    if (state.type !== 'all') on.push(state.type);
+    var badge = $('advOn');
+    if (on.length) { badge.hidden = false; badge.textContent = on.length + '개 적용'; }
+    else { badge.hidden = true; }
+  }
+
+  /* ---------- 필터링 / 정렬 ---------- */
+  function hasTag(p, tag) {
+    var hit = false;
+    String(p.tags || '').split(',').forEach(function (t) {
+      if (t.trim() === tag) hit = true;
+    });
+    return hit;
+  }
+
+  function roleMatch(role, key) {
+    var r = String(role || '');
+    if (key === 'first') return r.indexOf('제1저자') >= 0;
+    if (key === 'corr') return r.indexOf('교신') >= 0;
+    if (key === 'co') return r.trim() === '공저자';
+    return true;
+  }
+
+  function pageSize() { return state.view === 'list' ? PAGE_LIST : PAGE_CARD; }
+
+  function filtered() {
+    var q = state.q.trim().toLowerCase();
+    var list = data.publications.filter(function (p) {
+      if (state.year !== 'all' && String(p.year) !== state.year) return false;
+      if (state.tag !== 'all' && !hasTag(p, state.tag)) return false;
+      if (state.type !== 'all' && String(p.studyType || '') !== state.type) return false;
+      if (state.index !== 'all' && idxKey(p.indexType) !== state.index) return false;
+      if (state.role !== 'all' && !roleMatch(p.role, state.role)) return false;
+      if (state.video && !hasVideo(p)) return false;
+      if (!q) return true;
+      var hay = [p.title, p.authors, p.journal, p.tags, p.doi, String(p.year || ''), p.studyType, p.abstract].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+
+    var s = state.sort;
+    list.sort(function (a, b) {
+      if (s === 'year-asc') return (a.year || 0) - (b.year || 0) || String(a.title).localeCompare(b.title);
+      if (s === 'journal') return String(a.journal).localeCompare(String(b.journal)) || (b.year || 0) - (a.year || 0);
+      if (s === 'title') return String(a.title).localeCompare(String(b.title));
+      return (b.year || 0) - (a.year || 0) || String(a.title).localeCompare(b.title);
+    });
+    return list;
+  }
+
+  /* ---------- 렌더 ---------- */
+  function paint() {
+    docentPaint();
+    var list = filtered();
+    $('count').textContent = list.length + '편' + (list.length !== data.publications.length ? ' (전체 ' + data.publications.length + '편)' : '');
+
+    var listEl = $('list');
+    if (!list.length) {
+      listEl.className = state.view === 'list' ? 'rows-host' : 'cards';
+      listEl.innerHTML = '<div class="empty"><strong>조건에 맞는 논문이 없습니다</strong>검색어나 필터를 바꿔 보세요.</div>';
+      $('moreWrap').hidden = true;
+      return;
+    }
+
+    var slice = list.slice(0, state.shown);
+    if (state.view === 'list') {
+      listEl.className = 'rows-host';
+      listEl.innerHTML = '<div class="rows">' + slice.map(rowHTML).join('') + '</div>';
+    } else {
+      listEl.className = 'cards';
+      listEl.innerHTML = slice.map(cardHTML).join('');
+    }
+    $('moreWrap').hidden = list.length <= state.shown;
+    $('more').textContent = '더 보기 (' + Math.max(0, list.length - state.shown) + '편)';
+  }
+
+  function highlightKwon(authors) {
+    var html = esc(authors || '');
+    // Kwon CY / Kwon C-Y / Kwon Chan-Young 형태를 굵게
+    html = html.replace(/(Kwon\s*(?:C\s*[-\u2011]?\s*Y|Chan[-\s]?Young))/gi, '<strong>$1</strong>');
+    return html;
+  }
+
+  function idxClass(k) {
+    if (k === 'SCIE') return 'idx-scie';
+    if (k === 'SSCI') return 'idx-ssci';
+    if (k === 'ESCI') return 'idx-esci';
+    if (k === 'KCI') return 'idx-kci';
+    if (k === 'Scopus') return 'idx-scopus';
+    return '';
+  }
+
+  // 색인이 명확한 경우에만 배지 (확인필요·미상·기타·빈값은 표시하지 않음)
+  function indexBadge(p) {
+    var k = idxKey(p.indexType);
+    if (!k || k === '기타') return '';
+    return '<span class="badge ' + idxClass(k) + '">' + esc(k) + '</span>';
+  }
+
+  function roleClass(r) {
+    return /제1저자/.test(r || '') ? 'role lead' : 'role';
+  }
+
+  function tagPills(p) {
+    var parts = String(p.tags || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+    if (!parts.length) return '';
+    return '<p class="tagline">' + parts.map(function (t) {
+      return '<button type="button" class="tagpill js-tag" data-tag="' + esc(t) + '" title="이 주제만 보기">' + esc(t) + '</button>';
+    }).join('') + '</p>';
+  }
+
+  function metaText(p) {
+    var meta = esc(p.journal || '');
+    var tail = '';
+    if (p.volume) tail += p.volume;
+    if (p.issue) tail += '(' + p.issue + ')';
+    if (p.pages) tail += (tail ? ':' : '') + p.pages;
+    if (tail) meta += '<span class="dot">·</span>' + esc(tail);
+    return meta;
+  }
+
+  function doiBtn(p, cls) {
+    if (p.url) {
+      return '<a class="btn ' + (cls || 'primary') + '" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">DOI 원문 ↗</a>';
+    }
+    return '<a class="btn ' + (cls || 'primary') + '" href="https://scholar.google.com/scholar?q=' + encodeURIComponent(p.title || '') +
+      '" target="_blank" rel="noopener noreferrer">원문 검색 ↗</a>';
+  }
+
+  function videoBtn(p) {
+    if (!hasVideo(p)) return '';
+    return '<button class="btn vid js-video" type="button" data-id="' + esc(p.id) + '">▶ 1분 해설</button>';
+  }
+
+  // 관리자 모드에서만 노출 (공개·임베드에서는 CSS로도 숨김). 영상이 이미 있으면 생략
+  function shortsBtn(p) {
+    if (!isAdmin() || hasVideo(p)) return '';
+    var on = String(p.shortsStatus || '').trim() === '요청';
+    return '<button class="btn ghost shorts js-shorts' + (on ? ' on' : '') + '" type="button" data-id="' + esc(p.id) +
+      '" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? '🎬 쇼츠 요청됨' : '🎬 쇼츠 요청') + '</button>';
+  }
+
+  function cardHTML(p) {
+    var badges = '<span class="badge year">' + (p.year || '–') + '</span>';
+    badges += indexBadge(p);
+    if (p.role && p.role !== '공저자') {
+      badges += '<span class="badge ' + roleClass(p.role) + '">' + esc(p.role) + '</span>';
+    }
+
+    var absBtn = p.abstract
+      ? '<button class="btn abs-toggle js-abs" type="button" data-id="' + esc(p.id) + '" aria-expanded="false">초록 보기 ▾</button>'
+      : '';
+
+    return '' +
+      '<article class="card">' +
+        '<div class="badges">' + badges + '</div>' +
+        '<h3 class="title">' + esc(p.title) + '</h3>' +
+        '<p class="authors">' + highlightKwon(p.authors) + '</p>' +
+        '<p class="meta">' + metaText(p) + '</p>' +
+        tagPills(p) +
+        '<div class="actions">' +
+          doiBtn(p) +
+          videoBtn(p) +
+          '<button class="btn ghost js-copy" type="button" data-id="' + esc(p.id) + '">인용 복사</button>' +
+          shortsBtn(p) +
+          absBtn +
+        '</div>' +
+        '<div class="abs" data-abs="' + esc(p.id) + '" hidden></div>' +
+      '</article>';
+  }
+
+  function rowHTML(p) {
+    var k = idxKey(p.indexType);
+    var badge = (k && k !== '기타') ? '<span class="badge ' + idxClass(k) + '">' + esc(k) + '</span>' : '';
+    var meta = esc(p.journal || '');
+    if (p.doi) {
+      meta += (meta ? '<span class="sep">·</span>' : '') +
+        '<a class="doi" href="https://doi.org/' + esc(p.doi) + '" target="_blank" rel="noopener noreferrer">' + esc(p.doi) + '</a>';
+    }
+
+    return '' +
+      '<div class="row" data-id="' + esc(p.id) + '">' +
+        '<div class="rowhead" role="button" tabindex="0" aria-expanded="false">' +
+          '<span class="ryear">' + (p.year || '–') + '</span>' +
+          '<span class="rmain">' +
+            '<span class="rtitle">' + esc(p.title) + '</span>' +
+            '<span class="rmeta">' + meta + '</span>' +
+          '</span>' +
+          '<span class="rtail">' + badge + (p.abstract ? '<span class="hasabs">초록</span>' : '') + (hasVideo(p) ? '<span class="hasabs vidmark">▶</span>' : '') + '<span class="chev">▾</span></span>' +
+        '</div>' +
+        '<div class="rowbody" hidden>' +
+          '<p class="authors">' + highlightKwon(p.authors) + '</p>' +
+          '<p class="meta">' + metaText(p) + '</p>' +
+          tagPills(p) +
+          '<div class="abs" data-abs="' + esc(p.id) + '" hidden></div>' +
+          '<div class="actions">' +
+            doiBtn(p, 'primary') +
+            videoBtn(p) +
+            '<button class="btn ghost js-copy" type="button" data-id="' + esc(p.id) + '">인용 복사</button>' +
+            shortsBtn(p) +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ---------- 초록 / 행 펼치기 ---------- */
+  function fillAbs(box, id) {
+    if (!box || box.dataset.filled === '1') return;
+    var p = byId[id];
+    if (!p || !p.abstract) return;
+    var label = document.createElement('span');
+    label.className = 'abslabel';
+    label.textContent = 'Abstract';
+    var body = document.createElement('span');
+    body.textContent = p.abstract;
+    box.appendChild(label);
+    box.appendChild(body);
+    box.dataset.filled = '1';
+  }
+
+  function toggleAbs(btn) {
+    var id = btn.dataset.id;
+    var card = btn.closest('.card') || btn.closest('.rowbody');
+    if (!card) return;
+    var box = card.querySelector('.abs[data-abs="' + id + '"]');
+    if (!box) return;
+    var open = !box.hidden;
+    if (!open) fillAbs(box, id);
+    box.hidden = open;
+    btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    btn.textContent = open ? '초록 보기 ▾' : '초록 접기 ▴';
+  }
+
+  function toggleRow(head) {
+    var row = head.closest('.row');
+    if (!row) return;
+    var body = row.querySelector('.rowbody');
+    if (!body) return;
+    var open = !body.hidden;
+    if (!open) {
+      var box = body.querySelector('.abs');
+      if (box) { fillAbs(box, box.dataset.abs); box.hidden = false; }
+    }
+    body.hidden = open;
+    head.setAttribute('aria-expanded', open ? 'false' : 'true');
+  }
+
+  /* ---------- 인용 복사 ---------- */
+  function citationOf(p) {
+    if (p.citation) return p.citation;
+    var s = (p.authors ? p.authors + '. ' : '') + p.title;
+    if (p.journal) s += '. ' + p.journal;
+    if (p.year) s += '. ' + p.year;
+    var tail = '';
+    if (p.volume) tail += p.volume;
+    if (p.issue) tail += '(' + p.issue + ')';
+    if (p.pages) tail += (tail ? ':' : '') + p.pages;
+    if (tail) s += ';' + tail;
+    if (p.doi) s += '. https://doi.org/' + p.doi;
+    return s;
+  }
+
+  function copyText(text, btn) {
+    function done() {
+      toast('인용 정보를 복사했습니다');
+      if (btn) {
+        var old = btn.textContent;
+        btn.textContent = '복사됨 ✓';
+        btn.disabled = true;
+        setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 1400);
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { legacyCopy(text, done); });
+    } else {
+      legacyCopy(text, done);
+    }
+  }
+
+  function legacyCopy(text, cb) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); cb(); } catch (e) { toast('복사에 실패했습니다'); }
+    document.body.removeChild(ta);
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
+  }
+
+  /* ---------- 미니 도슨트 ---------- */
+  var DOCENT_STORE = 'snrlab.docent';
+  var docentClosed = false;
+  var docentLoaded = false;
+  try { docentClosed = window.sessionStorage.getItem(DOCENT_STORE) === 'off'; } catch (e) { docentClosed = false; }
+
+  function docentCount() { return (data && data.summary && data.summary.withVideo) || 0; }
+
+  function docentPaint() {
+    var el = $('docent');
+    if (!el) return;
+    var n = docentCount();
+    if (EMBED || docentClosed || !n) { el.hidden = true; return; }
+    if (!docentLoaded) { $('docentImg').src = DOCENT_IMG; docentLoaded = true; }
+    el.hidden = false;
+    el.classList.toggle('on', !!state.video);
+
+    var txt = state.video
+      ? '지금 <strong>영상 있는 논문 ' + n + '편</strong>만 보고 있어요.'
+      : '논문 <strong>' + n + '편</strong>에 1분 해설 쇼츠가 있어요! 🎬';
+    var t = $('docentText');
+    if (t.innerHTML !== txt) t.innerHTML = txt;
+
+    var cta = state.video ? '← 다시 전체 논문 보기' : '🎬 영상 있는 논문만 보기 →';
+    var c = $('docentCta');
+    if (c.textContent !== cta) c.textContent = cta;
+
+    $('docentFace').setAttribute('aria-label', state.video
+      ? '미니 도슨트: 영상 필터를 끄고 전체 논문 보기'
+      : '미니 도슨트: 영상 있는 논문만 보기');
+  }
+
+  function docentToggle() {
+    state.video = !state.video;
+    state.shown = pageSize();
+    syncFilters();
+    paint();
+    var n = docentCount();
+    toast(state.video ? '영상 있는 논문 ' + n + '편만 표시합니다' : '전체 논문을 표시합니다');
+  }
+
+  function docentClose() {
+    docentClosed = true;
+    try { window.sessionStorage.setItem(DOCENT_STORE, 'off'); } catch (e) { /* ignore */ }
+    var el = $('docent'); if (el) el.hidden = true;
+  }
+
+  /* ---------- 이벤트 ---------- */
+  var qTimer = null;
+  $('q').addEventListener('input', function (e) {
+    clearTimeout(qTimer);
+    var v = e.target.value;
+    qTimer = setTimeout(function () {
+      state.q = v; state.shown = pageSize(); paint();
+    }, 160);
+  });
+
+  $('sort').addEventListener('change', function (e) {
+    state.sort = e.target.value; state.shown = pageSize(); paint();
+  });
+
+  $('fIndex').addEventListener('change', function (e) {
+    state.index = e.target.value; state.shown = pageSize(); paint();
+  });
+
+  $('fRole').addEventListener('change', function (e) {
+    state.role = e.target.value; state.shown = pageSize(); paint();
+  });
+
+  $('vCard').addEventListener('click', function () { setView('card'); });
+  $('vList').addEventListener('click', function () { setView('list'); });
+
+  function setView(v) {
+    if (state.view === v) return;
+    state.view = v;
+    state.shown = pageSize();
+    try { window.localStorage.setItem('snrlab.view', v); } catch (e) { /* ignore */ }
+    syncFilters();
+    paint();
+  }
+
+  $('reset').addEventListener('click', function () {
+    state.q = ''; state.year = 'all'; state.tag = 'all'; state.type = 'all';
+    state.index = 'all'; state.role = 'all'; state.sort = 'year-desc'; state.video = false;
+    state.shown = pageSize();
+    $('q').value = ''; $('sort').value = 'year-desc';
+    syncFilters(); paint();
+  });
+
+  $('fVideo').addEventListener('click', function () {
+    state.video = !state.video;
+    state.shown = pageSize();
+    syncFilters(); paint();
+  });
+
+  /* 도슨트: 말풍선·캐릭터 클릭 → 영상 필터 켜기/끄기, ✕ → 이번 세션 동안 숨김 */
+  $('docentFace').addEventListener('click', docentToggle);
+  $('docentBubble').addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.docent-x')) return;
+    docentToggle();
+  });
+  $('docentClose').addEventListener('click', function (e) {
+    e.stopPropagation();
+    docentClose();
+    toast('도슨트를 닫았습니다');
+  });
+
+  $('more').addEventListener('click', function () {
+    state.shown += pageSize(); paint();
+  });
+
+  /* 목록 안의 클릭 위임 (카드·리스트 공통) */
+  $('list').addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    var absBtn = t.closest('.js-abs');
+    if (absBtn) { e.preventDefault(); toggleAbs(absBtn); return; }
+
+    var tagBtn = t.closest('.js-tag');
+    if (tagBtn) {
+      e.preventDefault();
+      state.tag = tagBtn.dataset.tag; state.shown = pageSize();
+      syncFilters(); paint();
+      $('adv').open = true;
+      return;
+    }
+
+    var copyBtn = t.closest('.js-copy');
+    if (copyBtn) {
+      e.preventDefault();
+      var cp = byId[copyBtn.dataset.id];
+      if (cp) copyText(citationOf(cp), copyBtn);
+      return;
+    }
+
+    var vBtn = t.closest('.js-video');
+    if (vBtn) { e.preventDefault(); openVideo(vBtn.dataset.id); return; }
+
+    var sBtn = t.closest('.js-shorts');
+    if (sBtn) { e.preventDefault(); requestShorts(sBtn); return; }
+
+    var head = t.closest('.rowhead');
+    if (head) { toggleRow(head); return; }
+  });
+
+  $('list').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var head = e.target && e.target.closest ? e.target.closest('.rowhead') : null;
+    if (head) { e.preventDefault(); toggleRow(head); }
+  });
+
+  /* ---------- 유튜브 1분 해설(쇼츠) 모달 ---------- */
+  var vModal = $('videoModal');
+  var vPaper = null, vLang = 'ko';
+
+  function openVideo(id) {
+    var p = byId[id];
+    if (!p || !hasVideo(p)) return;
+    vPaper = p;
+    vLang = ytId(p.youtubeKo) ? 'ko' : 'en';
+    $('vTitle').textContent = p.title;
+    paintVideo();
+    vModal.hidden = false;
+  }
+
+  function paintVideo() {
+    var p = vPaper;
+    if (!p) return;
+    var ko = ytId(p.youtubeKo), en = ytId(p.youtubeEn);
+    var tabs = $('vTabs');
+    tabs.innerHTML = '';
+    if (ko) tabs.appendChild(vtab('한국어', 'ko'));
+    if (en) tabs.appendChild(vtab('English', 'en'));
+    if (!tabs.children.length) tabs.hidden = true; else tabs.hidden = false;
+    var vid = vLang === 'ko' ? ko : en;
+    if (!vid) { vLang = ko ? 'ko' : 'en'; vid = ko || en; }
+    $('vFrame').src = vid ? ('https://www.youtube.com/embed/' + vid + '?autoplay=1&rel=0') : '';
+    $('vOpen').href = (vLang === 'ko' ? (p.youtubeKo || '#') : (p.youtubeEn || '#'));
+  }
+
+  function vtab(label, lang) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', vLang === lang ? 'true' : 'false');
+    b.addEventListener('click', function () { vLang = lang; paintVideo(); });
+    return b;
+  }
+
+  function closeVideo() {
+    vModal.hidden = true;
+    $('vFrame').src = 'about:blank';   // 재생 중지
+    vPaper = null;
+  }
+
+  $('videoClose').addEventListener('click', closeVideo);
+  vModal.addEventListener('click', function (e) { if (e.target === vModal) closeVideo(); });
+
+  /* ---------- 쇼츠 제작 요청 (관리자 모드 전용) ---------- */
+  function requestShorts(btn) {
+    if (!isAdmin()) { toast('관리자 모드가 아닙니다.'); return; }
+    var id = btn.dataset.id;
+    var p = byId[id];
+    if (!p) return;
+    var next = String(p.shortsStatus || '').trim() === '요청' ? '' : '요청';
+    btn.disabled = true;
+    callApi('requestShorts', { key: adminKey, id: id, value: next }, function (res) {
+      btn.disabled = false;
+      if (res && res.ok) {
+        var status = (res.status !== undefined && res.status !== null) ? String(res.status) : next;
+        p.shortsStatus = status;
+        shortsOverride[id] = status;
+        updateShortsButtons(id, status);
+        toast(status === '요청' ? '쇼츠 제작을 요청했습니다' : '요청을 취소했습니다');
+        setTimeout(refreshFromSheet, 1200);
+      } else {
+        toast((res && res.message) ? res.message : '요청에 실패했습니다');
+      }
+    });
+  }
+
+  function updateShortsButtons(id, status) {
+    Array.prototype.forEach.call(document.querySelectorAll('.js-shorts'), function (b) {
+      if (b.dataset.id !== id) return;
+      b.setAttribute('aria-pressed', status === '요청' ? 'true' : 'false');
+      b.textContent = status === '요청' ? '🎬 쇼츠 요청됨' : '🎬 쇼츠 요청';
+    });
+  }
+
+  /* ---------- 관리자 모달 (Apps Script JSON API) ---------- */
+  var modal = $('adminModal');
+
+  function openAdmin() {
+    $('adminMsg').textContent = '';
+    $('adminMsg').className = 'adminmsg';
+    modal.hidden = false;
+    $('aYear').value = new Date().getFullYear();
+    if (isAdmin()) adminMsg('관리자 모드가 켜져 있습니다.', 'ok');
+    setTimeout(function () { try { if (!isAdmin()) $('aKey').focus(); } catch (e) {} }, 30);
+  }
+  function closeAdmin() { modal.hidden = true; }
+
+  $('adminOpen').addEventListener('click', openAdmin);
+  $('adminClose').addEventListener('click', closeAdmin);
+  $('adminCancel').addEventListener('click', closeAdmin);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeAdmin(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!vModal.hidden) { closeVideo(); return; }
+    if (!modal.hidden) closeAdmin();
+  });
+
+  function adminMsg(text, kind) {
+    var el = $('adminMsg');
+    el.textContent = text;
+    el.className = 'adminmsg' + (kind ? ' ' + kind : '');
+  }
+
+  $('adminForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var title = $('aTitle').value.trim();
+    var key = $('aKey').value;
+    if (!title) { adminMsg('제목은 필수입니다.', 'err'); $('aTitle').focus(); return; }
+    if (!key) { adminMsg('관리자 키를 입력하세요.', 'err'); $('aKey').focus(); return; }
+
+    var params = {
+      key: key,
+      year: $('aYear').value,
+      title: title,
+      authors: $('aAuthors').value,
+      journal: $('aJournal').value,
+      doi: $('aDoi').value,
+      index_type: $('aIndex').value,
+      role: $('aRole').value,
+      tags: $('aTags').value,
+      volume: $('aVolume').value,
+      issue: $('aIssue').value,
+      pages: $('aPages').value,
+      abstract: $('aAbstract').value,
+      study_type: $('aType').value
+    };
+
+    var btn = $('adminSubmit');
+    btn.disabled = true;
+    btn.textContent = '추가 중…';
+    adminMsg('');
+
+    callApi('addPaper', params, function (res) {
+      btn.disabled = false;
+      btn.textContent = '추가';
+      if (res && res.ok) {
+        setAdmin(key);            // 키를 통과했으니 관리자 모드 유지
+        adminMsg(res.message || '추가되었습니다.', 'ok');
+        toast(res.message || '논문을 추가했습니다');
+        $('aTitle').value = ''; $('aAuthors').value = ''; $('aJournal').value = '';
+        $('aDoi').value = ''; $('aVolume').value = ''; $('aIssue').value = '';
+        $('aPages').value = ''; $('aTags').value = ''; $('aAbstract').value = '';
+        setTimeout(closeAdmin, 900);
+        refreshFromSheet();
+        setTimeout(refreshFromSheet, 2500);
+      } else {
+        adminMsg((res && res.message) ? res.message : '추가하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'err');
+      }
+    });
+  });
+
+  /* 키만 확인해서 관리자 모드 켜기 */
+  $('adminVerify').addEventListener('click', function () {
+    var key = $('aKey').value;
+    if (!key) { adminMsg('관리자 키를 입력하세요.', 'err'); $('aKey').focus(); return; }
+    var btn = $('adminVerify');
+    btn.disabled = true;
+    adminMsg('확인 중…');
+    callApi('checkKey', { key: key }, function (res) {
+      btn.disabled = false;
+      if (res && res.ok) {
+        setAdmin(key);
+        adminMsg('관리자 모드가 켜졌습니다. 논문 카드에 🎬 쇼츠 요청 버튼이 표시됩니다.', 'ok');
+        toast('관리자 모드를 켰습니다');
+        setTimeout(closeAdmin, 900);
+      } else {
+        adminMsg((res && res.message) ? res.message : '관리자 키가 올바르지 않습니다.', 'err');
+      }
+    });
+  });
+
+  $('adminOff').addEventListener('click', function () {
+    setAdmin('');
+    toast('관리자 모드를 껐습니다');
+  });
+
+  function qs(params) {
+    return Object.keys(params).map(function (k) {
+      return encodeURIComponent(k) + '=' + encodeURIComponent(params[k] == null ? '' : params[k]);
+    }).join('&');
+  }
+
+  // Apps Script doGet(?action=...) 호출. CORS가 막히는 환경이면 JSONP로 재시도.
+  function callApi(action, params, cb) {
+    var base = APPS_SCRIPT_URL + '?action=' + encodeURIComponent(action) + '&' + qs(params);
+    var done = false;
+    function finish(res) { if (!done) { done = true; cb(res); } }
+
+    fetch(base + '&_=' + Date.now(), { credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { return r.text(); })
+      .then(function (text) {
+        var res = parseJSON(text);
+        if (res) finish(res);
+        else jsonp(base, finish);
+      })
+      .catch(function () { jsonp(base, finish); });
+  }
+
+  function parseJSON(text) {
+    try {
+      var v = JSON.parse(text);
+      return (v && typeof v === 'object') ? v : null;
+    } catch (e) { return null; }
+  }
+
+  function jsonp(base, cb) {
+    var name = 'snrCb' + Math.floor(Math.random() * 1e9);
+    var script = document.createElement('script');
+    var finished = false;
+    function end() {
+      if (finished) return;
+      finished = true;
+      try { delete window[name]; } catch (e) { window[name] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    window[name] = function (res) { end(); cb(res); };
+    script.onerror = function () {
+      end();
+      cb({ ok: false, message: '서버에 연결하지 못했습니다. 네트워크 상태를 확인해 주세요.' });
+    };
+    script.src = base + '&callback=' + name + '&_=' + Date.now();
+    document.body.appendChild(script);
+    setTimeout(function () {
+      if (!finished) { end(); cb({ ok: false, message: '서버 응답이 없습니다. 잠시 후 다시 시도해 주세요.' }); }
+    }, 20000);
+  }
+
+  /* ---------- 임베드 모드 초기 상태 ---------- */
+  if (EMBED) { $('adv').open = false; }
+
+  boot();
+})();
+</script>
+<script>
+/* PWA: 설치형 앱(standalone) + 정적 셸 오프라인 캐시. 크롬이 설치를 제안할 때만 버튼을 띄운다. */
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+  var btn = document.getElementById('installBtn');
+  if (!btn) return;
+  var deferred = null;
+  function isStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  if (isStandalone()) { btn.hidden = true; return; }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    btn.hidden = false;
+  });
+  btn.addEventListener('click', function () {
+    if (!deferred) return;
+    var d = deferred;
+    deferred = null;
+    btn.disabled = true;
+    var done = function () { btn.hidden = true; btn.disabled = false; };
+    d.prompt();
+    if (d.userChoice && d.userChoice.then) d.userChoice.then(done, done); else done();
+  });
+  window.addEventListener('appinstalled', function () { deferred = null; btn.hidden = true; });
+})();
+</script>
+</body>
+</html>
