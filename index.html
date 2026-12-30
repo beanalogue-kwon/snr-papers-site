@@ -848,6 +848,74 @@
     return rows;
   }
 
+  /* ---------- 주제(키워드) 정규화 + 다중 태깅 ---------- */
+  // _src/topic_rules.py 와 같은 규칙(단일 원천). 시트 CSV를 바로 읽을 때도 같은 결과가 나오도록 미러링한다.
+  var TOPIC_CANON = ["한의약 임상", "화병·정신건강", "재택의료·보건정책", "뇌신경·인지·치매", "AI·디지털헬스", "통증·근골격", "연구동향·서지분석", "여성·소아", "명상·마음챙김", "노쇠·근감소증", "기타"];
+  var TOPIC_ALIAS = {"AI·디지털치료제": "AI·디지털헬스", "디지털치료제": "AI·디지털헬스", "노인·치매": "뇌신경·인지·치매", "노인·노쇠": "노쇠·근감소증"};
+  var TOPIC_OVERRIDES = {"SNRP242": ["기타"], "SNRP095": ["화병·정신건강", "연구동향·서지분석"]};
+  var TOPIC_RULES = {
+    "한의약 임상": [["acupunctur", "a"], ["acupoint", "a"], ["acupressure", "a"], ["acupotomy", "a"], ["electroacupuncture", "a"], ["moxibustion", "a"], ["\\bcupping\\b", "a"], ["pharmacopuncture", "a"], ["herbal medicine", "a"], ["herbal decoction", "a"], ["\\bdecoction\\b", "a"], ["korean (?:and western )?medicine", "a"], ["korean medical", "a"], ["traditional korean medicine", "a"], ["east asian traditional medicine", "a"], ["traditional east asian medicine", "a"], ["east asian herbal", "a"], ["traditional chinese medicine", "a"], ["\\bsasang\\b", "a"], ["pattern identification", "a"], ["kyungok-go", "a"], ["\\btuina\\b", "a"], ["blood[- ]letting", "a"], ["miniscalpel", "a"], ["\\bneedling\\b", "a"], ["auriculotherapy", "a"], ["auricular acupuncture", "a"], ["ear acupuncture", "a"], ["ear acupressure", "a"], ["bee venom", "a"], ["warm herbal foot bath", "a"], ["oriental medicine", "a"], ["traditional medicine", "t"], ["five-element music", "t"], ["music therapy", "t"]],
+    "화병·정신건강": [["hwa[- ]?byung", "a"], ["mood disorder", "a"], ["depressive disorder", "a"], ["eating disorder", "a"], ["anorexia nervosa", "a"], ["post[-\\s]?traumatic (?:stress|symptoms)", "t"], ["depress", "t"], ["suicid", "t"], ["anxiet", "t"], ["anxious", "t"], ["insomnia", "t"], ["schizo", "t"], ["psychos", "t"], ["psychiatr", "t"], ["mental health", "t"], ["psychotherap", "t"], ["counseling", "t"], ["emotional labor", "t"], ["burnout", "t"], ["\\baggression\\b", "t"], ["behavioral and psychological symptoms", "t"], ["\\bBPSD\\b", "t"], ["psychological distress", "t"], ["perceived stress", "t"], ["stress management", "t"], ["stress reduction", "t"], ["sleep disturbance", "t"], ["\\banger\\b", "t"]],
+    "재택의료·보건정책": [["home[-\\s]?care", "a"], ["home[-\\s]?visit", "a"], ["visiting care", "a"], ["visiting nursing", "a"], ["home-based", "a"], ["community-based", "a"], ["korea health panel", "a"], ["\\bNHIS\\b", "a"], ["healthcare utilization", "a"], ["health care utilization", "a"], ["\\buninsured\\b", "t"], ["\\bpolicy\\b", "t"], ["health policy", "t"], ["health insurance", "t"], ["national health insurance", "t"], ["community care", "t"], ["public health center", "t"], ["public health setting", "t"], ["primary care", "t"], ["licensure", "t"], ["licensing examination", "t"], ["medical education", "t"], ["clinical practice guideline", "t"], ["economic evaluation", "t"], ["cost-effectiveness", "t"], ["cost effectiveness", "t"], ["\\bdisaster\\b", "t"], ["integrated care", "t"], ["long-term care", "t"], ["\\bpublic health\\b", "t"], ["health system", "t"]],
+    "뇌신경·인지·치매": [["dementia", "t"], ["alzheimer", "t"], ["cognitive (?:impairment|function|decline|training|assessment|health|outcome)", "t"], ["cognition", "t"], ["\\bMCI\\b", "t"], ["\\bMoCA\\b", "t"], ["mild cognitive", "t"], ["parkinson", "t"], ["stroke", "t"], ["traumatic brain injury", "t"], ["\\bTBI\\b", "t"], ["headache", "t"], ["migraine", "t"], ["cerebral palsy", "t"], ["neurolog", "t"], ["neurodegener", "t"], ["epilep", "t"], ["hippocamp", "t"], ["multiple sclerosis", "t"], ["neuropath", "t"]],
+    "AI·디지털헬스": [["smartphone", "a"], ["artificial intelligence", "t"], ["\\bAI\\b", "t"], ["machine learning", "t"], ["machine-learning", "t"], ["deep learning", "t"], ["neural network", "t"], ["chatbot", "t"], ["chatgpt", "t"], ["\\bgenerative\\b", "t"], ["large language model", "t"], ["\\bLLM\\b", "t"], ["big data", "t"], ["digital health", "t"], ["digital therapeutic", "t"], ["telemedicine", "t"], ["telehealth", "t"], ["\\be-?health", "t"], ["\\bm-?health", "t"], ["mobile app", "t"], ["app-based", "t"], ["wearable", "t"], ["virtual reality", "t"], ["augmented reality", "t"], ["information and communication technolog", "t"], ["\\bICT\\b", "t"], ["visual analytics", "t"], ["data mining", "t"], ["google trends", "t"], ["naver data lab", "t"], ["\\bsearch trends?\\b", "t"], ["electronic health record", "t"], ["\\bEHR\\b", "t"], ["digital intervention", "t"]],
+    "통증·근골격": [["\\bpain\\b", "t"], ["\\baches?\\b", "t"], ["musculoskeletal", "t"], ["osteoarthrit", "t"], ["osteoarthros", "t"], ["lumbar", "t"], ["low back", "t"], ["neck pain", "t"], ["\\bknee\\b", "t"], ["rheumat", "t"], ["arthrit", "t"], ["fibromyalg", "t"], ["spinal stenosis", "t"], ["leg cramp", "t"], ["shoulder", "t"], ["carpal tunnel", "t"], ["migraine", "t"], ["headache", "t"], ["myofascial", "t"]],
+    "연구동향·서지분석": [["bibliometric", "t"], ["research trends?", "t"], ["research status", "t"], ["evidence map", "t"], ["\\bpatent", "t"], ["\\bICTRP\\b", "t"], ["clinical trial registry", "t"], ["registry-based analysis", "t"], ["global trends", "t"], ["research and public interest", "t"], ["scientometric", "t"], ["publication trends", "t"], ["registration information", "t"], ["registered randomized controlled trials", "t"], ["registered rcts", "t"], ["analysis of the status of registration", "t"], ["research activity", "t"], ["\\bsearch trends?\\b", "t"]],
+    "여성·소아": [["\\bchild\\b", "t"], ["children", "t"], ["childhood", "t"], ["pediatric", "t"], ["paediatric", "t"], ["adolescen", "t"], ["preschool", "t"], ["\\binfan", "t"], ["newborn", "t"], ["neonat", "t"], ["breastfeed", "t"], ["breast[- ]feed", "t"], ["lactation", "t"], ["lactational", "t"], ["hypogalactia", "t"], ["mastitis", "t"], ["pregnan", "t"], ["postpartum", "t"], ["menopaus", "t"], ["polycystic ovary", "t"], ["\\bPCOS\\b", "t"], ["dysmenorrhea", "t"], ["short stature", "t"], ["puberty", "t"], ["juvenile", "t"]],
+    "명상·마음챙김": [["meditat", "t"], ["mindfulness", "t"], ["mind[-–]body", "t"], ["diaphragmatic", "t"], ["abdominal breath", "t"], ["\\bbreathing\\b", "t"], ["relaxation", "t"], ["\\byoga\\b", "t"], ["qigong", "t"], ["tai chi", "t"], ["taichi", "t"], ["acceptance and commitment", "t"], ["emotional freedom technique", "t"], ["\\bEFT\\b", "t"], ["progressive muscle", "t"], ["autogenic", "t"]],
+    "노쇠·근감소증": [["frailty", "t"], ["\\bfrail\\b", "t"], ["sarcopeni", "t"], ["muscle mass", "t"], ["physical frailty", "t"]]
+  };
+
+  function topicClean(tok) {
+    tok = String(tok == null ? '' : tok).trim();
+    tok = tok.replace(/[・･‧∙]/g, '·').replace(/\s*·\s*/g, '·');
+    return tok.trim();
+  }
+
+  function topicNormalizeExisting(raw) {
+    var out = [];
+    String(raw || '').split(',').forEach(function (t) {
+      t = topicClean(t);
+      if (!t) return;
+      if (Object.prototype.hasOwnProperty.call(TOPIC_ALIAS, t)) t = TOPIC_ALIAS[t];
+      if (out.indexOf(t) < 0) out.push(t);
+    });
+    return out;
+  }
+
+  function topicRuleHits(title, abstr) {
+    var t = String(title || '').toLowerCase();
+    var full = t + ' \n ' + String(abstr || '').toLowerCase();
+    var hits = [];
+    Object.keys(TOPIC_RULES).forEach(function (topic) {
+      var pats = TOPIC_RULES[topic];
+      for (var i = 0; i < pats.length; i++) {
+        var hay = pats[i][1] === 'a' ? full : t;
+        if (new RegExp(pats[i][0], 'i').test(hay)) { hits.push(topic); break; }
+      }
+    });
+    return hits;
+  }
+
+  function topicOrder(list) {
+    var seen = [];
+    list.forEach(function (t) { if (t && seen.indexOf(t) < 0) seen.push(t); });
+    var head = TOPIC_CANON.filter(function (t) { return seen.indexOf(t) >= 0; });
+    var tail = seen.filter(function (t) { return TOPIC_CANON.indexOf(t) < 0; });
+    return head.concat(tail);
+  }
+
+  function topicClassify(rawTags, title, abstr, id) {
+    if (id && Object.prototype.hasOwnProperty.call(TOPIC_OVERRIDES, id)) {
+      return topicOrder(TOPIC_OVERRIDES[id].slice());
+    }
+    return topicOrder(topicNormalizeExisting(rawTags).concat(topicRuleHits(title, abstr)));
+  }
+
+  function topicClassifyString(rawTags, title, abstr, id) {
+    return topicClassify(rawTags, title, abstr, id).join(', ');
+  }
+
   function payloadFromCSV(text) {
     var rows = parseCSV(text);
     if (rows.length < 2) throw new Error('시트 데이터가 비어 있습니다');
@@ -879,7 +947,7 @@
         doi: doi,
         url: cell(row, 'url') || (doi ? 'https://doi.org/' + doi : ''),
         indexType: cell(row, 'index_type'),
-        tags: cell(row, 'tags'),
+        tags: topicClassifyString(cell(row, 'tags'), title, cell(row, 'abstract'), cell(row, 'id')),
         role: cell(row, 'role'),
         volume: cell(row, 'volume'),
         issue: cell(row, 'issue'),
