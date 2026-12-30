@@ -26,6 +26,8 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
+from topic_rules import classify_str  # 주제(키워드) 정규화 + 다중 태깅 규칙
+
 SHEET_ID = "188NBAZY8oi-YnIA4gEXbbqdL1GH4oD7i4T6HU3rSa_w"
 SHEET_CSV = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid=0"
 CHANNEL_ID = "UCbg9p5Pc5rNDiDa7o0MP2fg"
@@ -89,7 +91,9 @@ def rows_to_publications(rows: list[dict]) -> list[dict]:
             "doi": doi,
             "url": url,
             "indexType": clean(r.get("index_type")),
-            "tags": clean(r.get("tags")),
+            # 시트의 자유입력 태그를 정본 주제로 정규화하고, 제목·초록·기존 태그로
+            # 뒷받침되는 모든 주제를 다중 태깅한다 (중복 라벨 재유입 차단).
+            "tags": classify_str(r.get("tags"), title, clean(r.get("abstract")), key),
             "role": norm_role(r.get("role")),
             "volume": clean(r.get("volume")),
             "issue": clean(r.get("issue")),
